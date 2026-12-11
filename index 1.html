@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VinFox Global</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--txt:#f2f4f8;--sub:#8b93a3;--acc:#2ec4b6;--red:#ff5d6c;--org:#ff9f43;--line:#262a33;--btn:#2ec4b6;--btntxt:#04201d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:12px 12px 90px}
+h2{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}
+.sub{color:var(--sub);font-size:12px}.big{font-size:26px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--btn);color:var(--btntxt);border:0;border-radius:12px;padding:11px 14px;font-weight:600;font-size:14px}
+.btn.g{background:var(--line);color:var(--txt)}.btn.r{background:var(--red);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;background:var(--line);border-radius:20px;padding:6px 12px;font-size:13px;border:0;color:var(--txt)}
+.chip.on{background:var(--acc);color:var(--btntxt)}
+input,select{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;margin:4px 0}
+label{font-size:12px;color:var(--sub)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.ic{font-size:24px;width:34px;text-align:center}.grow{flex:1;min-width:0}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{text-align:right;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:9}
+.modal.on{display:flex}.sheet{background:var(--card);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
+.alert{background:#3a2a12;border:1px solid var(--org);color:#ffd9a8;border-radius:12px;padding:10px;margin-bottom:10px;font-size:13px}
+.alert.red{background:#3a1218;border-color:var(--red);color:#ffc2c9}
+svg{direction:ltr}
+svg text{fill:var(--sub);font-size:9px}
+.tabs{display:flex;gap:6px;margin:6px 0}.tabs .chip{flex:1;text-align:center}
+</style></head><body>
+<div id="app"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+// ================= Telegram + storage =================
+const TG=window.Telegram&&Telegram.WebApp;
+try{TG&&TG.ready();TG&&TG.expand();}catch(e){}
+const hap=t=>{try{TG.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
+if(TG&&TG.themeParams&&TG.themeParams.bg_color){const t=TG.themeParams,s=document.documentElement.style;
+ s.setProperty('--bg',t.bg_color);if(t.secondary_bg_color)s.setProperty('--card',t.secondary_bg_color);
+ if(t.text_color)s.setProperty('--txt',t.text_color);if(t.hint_color)s.setProperty('--sub',t.hint_color);
+ if(t.button_color)s.setProperty('--btn',t.button_color),s.setProperty('--acc',t.button_color);if(t.button_text_color)s.setProperty('--btntxt',t.button_text_color);}
+const CS=TG&&TG.CloudStorage&&TG.initData?TG.CloudStorage:null;
+const csGet=k=>new Promise(r=>CS.getItem(k,(e,v)=>r(e?null:v)));
+const csSet=(k,v)=>new Promise(r=>CS.setItem(k,v,()=>r()));
+const csDel=ks=>new Promise(r=>ks.length?CS.removeItems(ks,()=>r()):r());
+const CH=3500;let lastChunks=0;
+async function save(){
+ const j=JSON.stringify(S);try{localStorage.setItem('vinfox',j)}catch(e){}
+ if(!CS)return;
+ try{const n=Math.ceil(j.length/CH);
+  for(let i=0;i<n;i++)await csSet('vf_'+i,j.slice(i*CH,(i+1)*CH));
+  await csSet('vf_n',String(n));
+  const old=[];for(let i=n;i<lastChunks;i++)old.push('vf_'+i);await csDel(old);lastChunks=n;}catch(e){}
+}
+async function load(){
+ let j=null;
+ if(CS){try{const n=parseInt(await csGet('vf_n'))||0;lastChunks=n;if(n){let s='';for(let i=0;i<n;i++)s+=(await csGet('vf_'+i))||'';j=s}}catch(e){}}
+ if(!j){try{j=localStorage.getItem('vinfox')}catch(e){}}
+ let o={};try{o=JSON.parse(j)||{}}catch(e){}
+ return Object.assign({expenses:[],incomes:[],customCats:[],budgets:{},customCur:{},manualCountries:{},rates:{},lang:'en'},o);
+}
+
+// ================= i18n =================
+const AR={"Total Budget In":"إجمالي الميزانية","Total Spent Out":"إجمالي المصروف","Remaining Wallet":"المتبقي في المحفظة","📈 Spending":"📈 الإنفاق","Today":"اليوم","This Week":"هذا الأسبوع","This Month":"هذا الشهر","This Year":"هذه السنة","Daily":"يومي","Weekly":"أسبوعي","Monthly":"شهري","Yearly":"سنوي","🍩 By Category":"🍩 حسب الفئة","🎯 Category Budgets":"🎯 ميزانيات الفئات","🎯 Budgets":"🎯 الميزانيات","💰 Income":"💰 الدخل","📊 Report":"📊 التقرير","🧾 Expenses":"🧾 المصاريف","🗑 Clear All":"🗑 مسح الكل","💱 Rates":"💱 الأسعار","＋ Add Expense":"＋ إضافة مصروف","↻ Rates":"↻ الأسعار","🌍 All":"🌍 الكل","🟢 LIVE rates":"🟢 أسعار مباشرة","⚪ Offline rates":"⚪ أسعار غير متصلة","No expenses yet":"لا توجد مصاريف بعد","🦊 No expenses yet.":"🦊 لا توجد مصاريف بعد.","Tap “Add Expense” to start.":"اضغط «إضافة مصروف» للبدء.","Edit Expense":"تعديل مصروف","Add Expense":"إضافة مصروف","Country":"الدولة","City":"المدينة","Category":"الفئة","Item":"البند","Quantity / weight":"الكمية / الوزن","Price":"السعر","Currency":"العملة","Date":"التاريخ","👥 Split with a group":"👥 تقسيم مع مجموعة","Cancel":"إلغاء","Save":"حفظ","Close":"إغلاق","Copy":"نسخ","Share":"مشاركة","Amount":"المبلغ","Note":"ملاحظة","＋ Add income":"＋ إضافة دخل","No income yet":"لا يوجد دخل بعد","Income":"دخل","🎯 Category Budgets (USD)":"🎯 ميزانيات الفئات (دولار)","Leave empty for no limit":"اتركه فارغاً لعدم وجود حد","💱 Exchange Rates":"💱 أسعار الصرف","Reset overrides":"إعادة الضبط","➕ Other country…":"➕ دولة أخرى…","➕ New category…":"➕ فئة جديدة…","➕ New currency…":"➕ عملة جديدة…","🏨 Hotel is over 60% of your budget":"🏨 الفندق تجاوز 60% من ميزانيتك","⚠️ You've spent over 80% of your budget":"⚠️ صرفت أكثر من 80% من ميزانيتك","Manual Budget Override":"ميزانية يدوية",
+"Enter an item and a price":"أدخل البند والسعر","Live rates updated. Existing entries keep their saved USD values.":"تم تحديث الأسعار. المدخلات القديمة تحتفظ بقيمتها المحفوظة.","Delete this expense?":"حذف هذا المصروف؟","Delete ALL expenses? This cannot be undone.":"حذف كل المصاريف؟ لا يمكن التراجع.","Delete this income?":"حذف هذا الدخل؟","Category name (e.g. Gifts)":"اسم الفئة (مثلاً هدايا)","Currency code (e.g. EGP)":"رمز العملة (مثلاً EGP)","Country name":"اسم الدولة","Currency code":"رمز العملة","Set total budget (USD). This replaces all income entries.":"حدد الميزانية الكلية (دولار). ستستبدل كل بنود الدخل.",
+"Budget":"الميزانية","Spent":"المصروف","Remaining":"المتبقي","Report":"تقرير","Group split — your share":"تقسيم المجموعة — حصتك","of":"من"};
+const AP={"🔍 Search expense":"🔍 ابحث في المصاريف","Salary, savings…":"راتب، مدخرات…","People in group":"عدد الأشخاص"};
+const RX=[[/^🚨 Over budget by (.+)$/,'🚨 تجاوزت الميزانية بمقدار $1'],[/^(🟢 LIVE|⚪ Offline) · 1 unit = \? USD\. Edit to override\.$/,'$1 · 1 وحدة = ؟ دولار. عدّل للتجاوز.'],[/^≈ (.+) USD \(1 (\w+) = (.+)\)$/,'≈ $1 دولار (1 $2 = $3)']];
+const t=k=>S&&S.lang==='ar'&&AR[k]||k;
+function tr(root){if(!S||S.lang!=='ar')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);
+ a.forEach(n=>{const p=n.parentNode;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))return;if(p.tagName==='PRE')return;const k=n.nodeValue.trim();let r=AR[k];if(r===undefined)for(const[x,y]of RX)if(x.test(k)){r=k.replace(x,y);break}
+  if(r===undefined&&/ · you /.test(k))r=k.replace(' · you ',' · حصتك ');if(r!==undefined)n.nodeValue=n.nodeValue.replace(k,r)});
+ root.querySelectorAll('[placeholder]').forEach(e=>{const v=AP[e.getAttribute('placeholder')];if(v)e.setAttribute('placeholder',v)});
+ root.querySelectorAll('option[value]').forEach(o=>{if(AR[o.textContent])o.textContent=AR[o.textContent]})}
+function applyLang(){document.body.dir=S.lang==='ar'?'rtl':'ltr';document.documentElement.lang=S.lang}
+function toggleLang(){S.lang=S.lang==='ar'?'en':'ar';applyLang();save();render()}
+// ================= Constants =================
+const CATS=[['🏨','Hotel'],['🍔','Food'],['🏪','ATM'],['📱','Phone'],['📄','Documents'],['🧼','Cleaning'],['🚗','Transportation'],['✈️','Flights'],['🛍️','Others']];
+const COUNTRIES={Thailand:'THB',Vietnam:'VND',Indonesia:'IDR',Malaysia:'MYR',Cambodia:'USD',Turkey:'TRY',Ukraine:'UAH'};
+const DEF={THB:.029,VND:.000039,IDR:.000064,MYR:.23,AUD:.66,TRY:.028,UAH:.024,USD:1};
+let S,live={},liveOk=false,filter='All',search='',tab='day',view='home';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const allCountries=()=>Object.assign({},COUNTRIES,S.manualCountries);
+const allCurs=()=>Array.from(new Set([...Object.keys(DEF),...Object.keys(S.customCur),...Object.values(allCountries()),...Object.keys(live)])).sort();
+function rate(c){return S.rates[c]??S.customCur[c]??live[c]??DEF[c]??1}
+const usd=(a,c)=>a*rate(c);
+const money=n=>'$'+(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const catOf=e=>{const m=/^\[(\S+) (.+?)\] /.exec(e.itemName||'');return m?{emoji:m[1],name:m[2],item:e.itemName.slice(m[0].length)}:{emoji:(CATS.find(c=>c[1]===e.category)||['🛍️'])[0],name:e.category,item:e.itemName}};
+// ================= Rates =================
+async function fetchRates(){
+ const tryJ=async u=>{const c=new AbortController();setTimeout(()=>c.abort(),8000);const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return r.json()};
+ try{const d=await tryJ('https://open.er-api.com/v6/latest/USD');if(d&&d.rates){live={};for(const k in d.rates)if(d.rates[k]>0)live[k]=1/d.rates[k];liveOk=true;return true}}catch(e){}
+ try{const want=allCurs().filter(c=>c!=='USD').join(',');const d=await tryJ('https://api.frankfurter.app/latest?from=USD&to='+want);
+  if(d&&d.rates){live={};for(const k in d.rates)live[k]=1/d.rates[k];liveOk=true;return true}}catch(e){}
+ liveOk=false;return false;
+}
+// ================= Calculations =================
+const filtered=()=>S.expenses.filter(e=>filter==='All'||e.country===filter);
+const sum=a=>a.reduce((s,e)=>s+e.usd,0);
+const totalIn=()=>S.incomes.reduce((s,i)=>s+i.usd,0);
+function periodStats(){
+ const n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),
+ wk=new Date(d0);wk.setDate(d0.getDate()-((d0.getDay()+6)%7));
+ const mo=new Date(n.getFullYear(),n.getMonth(),1),yr=new Date(n.getFullYear(),0,1),f=filtered();
+ const t=d=>sum(f.filter(e=>new Date(e.date)>=d));
+ return{Today:t(d0),'This Week':t(wk),'This Month':t(mo),'This Year':t(yr)}}
+function series(kind){
+ const f=filtered(),n=new Date(),out=[];
+ const add=(label,from,to)=>out.push({label,v:sum(f.filter(e=>{const d=new Date(e.date);return d>=from&&d<to}))});
+ if(kind==='day')for(let i=13;i>=0;i--){const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i),b=new Date(a);b.setDate(a.getDate()+1);add(a.getDate()+'',a,b)}
+ if(kind==='week')for(let i=7;i>=0;i--){const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)-7*i),b=new Date(a);b.setDate(a.getDate()+7);add((a.getMonth()+1)+'/'+a.getDate(),a,b)}
+ if(kind==='month')for(let i=11;i>=0;i--){const a=new Date(n.getFullYear(),n.getMonth()-i,1),b=new Date(n.getFullYear(),n.getMonth()-i+1,1);add(a.toLocaleString('en',{month:'short'}),a,b)}
+ if(kind==='year')for(let i=4;i>=0;i--){const y=n.getFullYear()-i;add(y+'',new Date(y,0,1),new Date(y+1,0,1))}
+ return out}
+function barChart(d){const m=Math.max(1,...d.map(x=>x.v)),w=300/d.length;
+ return `<svg viewBox="0 0 300 110" width="100%">${d.map((x,i)=>{const h=x.v/m*80;return `<rect x="${i*w+2}" y="${90-h}" width="${w-4}" height="${h}" rx="3" fill="var(--acc)"/><text x="${i*w+w/2}" y="104" text-anchor="middle">${esc(x.label)}</text>${x.v>0?`<text x="${i*w+w/2}" y="${86-h}" text-anchor="middle">${Math.round(x.v)}</text>`:''}`}).join('')}</svg>`}
+const PAL=['#2ec4b6','#ff9f43','#6c8cff','#ff5d6c','#b36cff','#ffd166','#4cd964','#5ac8fa','#ff7ab6','#a0a8b8'];
+function donut(by){const t=by.reduce((s,x)=>s+x[1],0);if(!t)return '<div class="sub">No expenses yet</div>';
+ let a=0;const R=50,C=2*Math.PI*R;
+ const arcs=by.map((x,i)=>{const l=x[1]/t*C,s=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="24" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-a}" transform="rotate(-90 70 70)"/>`;a+=l;return s}).join('');
+ return `<div class="row"><svg viewBox="0 0 140 140" width="130">${arcs}</svg><div class="grow">${by.map((x,i)=>`<div class="row sp" style="font-size:13px"><span><span style="color:${PAL[i%PAL.length]}">●</span> ${esc(x[0])}</span><span>${(x[1]/t*100).toFixed(0)}%</span></div>`).join('')}</div></div>`}
+// ================= Render =================
+function render(){
+ const f=filtered(),spent=sum(f),inc=totalIn(),rem=inc-spent,ratio=inc>0?rem/inc:1;
+ const rc=rem<0?'var(--red)':(inc>0&&ratio<=.2)?'var(--org)':'var(--acc)';
+ const byCat={};f.forEach(e=>{const c=catOf(e),k=c.emoji+' '+c.name;byCat[k]=(byCat[k]||0)+e.usd});
+ const by=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+ // alerts
+ let al='';
+ if(inc>0){const hot=byCat['🏨 Hotel']||0;
+  if(rem<0)al+=`<div class="alert red">🚨 Over budget by ${money(-rem)}</div>`;
+  else if(hot>inc*.6)al+=`<div class="alert">🏨 Hotel is over 60% of your budget</div>`;
+  else if(spent>inc*.8)al+=`<div class="alert">⚠️ You've spent over 80% of your budget</div>`;}
+ const countries=[...new Set(S.expenses.map(e=>e.country))];
+ const ps=periodStats();
+ const q=search.toLowerCase();
+ const list=f.filter(e=>!q||(e.itemName+e.city+e.country+e.category).toLowerCase().includes(q)).sort((a,b)=>new Date(b.date)-new Date(a.date));
+ // budgets
+ const budRows=Object.entries(S.budgets).filter(([k,v])=>v>0).map(([k,v])=>{const s=byCat[k]||0,p=Math.min(100,s/v*100);
+  return `<div style="margin:8px 0"><div class="row sp" style="font-size:13px"><span>${esc(k)}</span><span class="sub">${money(s)} / ${money(v)}</span></div><div class="bar"><i style="width:${p}%;background:${s>v?'var(--red)':p>80?'var(--org)':'var(--acc)'}"></i></div></div>`}).join('');
+ $('app').innerHTML=`
+ <div class="row sp"><div><b style="font-size:19px">VinFox Global 🦊</b><div class="sub">${liveOk?'🟢 LIVE rates':'⚪ Offline rates'}</div></div>
+  <div class="row"><button class="btn g" onclick="toggleLang()">🌐 ${S.lang==='ar'?'EN':'عربي'}</button><button class="btn g" onclick="doRefresh()">↻ Rates</button></div></div>
+ <div class="chips" style="margin:10px 0"><button class="chip ${filter==='All'?'on':''}" onclick="setF('All')">🌍 All</button>${countries.map(c=>`<button class="chip ${filter===c?'on':''}" onclick='setF(${JSON.stringify(c)})'>${esc(c)}</button>`).join('')}</div>
+ ${al}
+ <div class="card"><div class="row sp"><span class="sub">Total Budget In</span><button class="chip" onclick="editBudget()">✏️</button></div><div class="big" style="color:var(--acc)">${money(inc)}</div></div>
+ <div class="grid"><div class="card"><div class="sub">Total Spent Out</div><div class="big" style="font-size:20px;color:var(--red)">${money(spent)}</div></div>
+ <div class="card"><div class="sub">Remaining Wallet</div><div class="big" style="font-size:20px;color:${rc}">${money(rem)}</div></div></div>
+ <h2>📈 Spending</h2><div class="grid">${Object.entries(ps).map(([k,v])=>`<div class="card" style="margin:0"><div class="sub">${k}</div><b>${money(v)}</b></div>`).join('')}</div>
+ <div class="card" style="margin-top:10px"><div class="tabs">${[['day','Daily'],['week','Weekly'],['month','Monthly'],['year','Yearly']].map(([k,l])=>`<button class="chip ${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>${barChart(series(tab))}</div>
+ <h2>🍩 By Category</h2><div class="card">${donut(by)}</div>
+ ${budRows?`<h2>🎯 Category Budgets</h2><div class="card">${budRows}</div>`:''}
+ <div class="row" style="margin-top:14px"><button class="btn g" onclick="openBudgets()" style="flex:1">🎯 Budgets</button><button class="btn g" onclick="openIncomes()" style="flex:1">💰 Income</button><button class="btn g" onclick="openReport()" style="flex:1">📊 Report</button></div>
+ <h2>🧾 Expenses</h2>
+ <input placeholder="🔍 Search expense" value="${esc(search)}" oninput="search=this.value;render2()" id="srch">
+ <div class="row" style="margin:6px 0"><button class="btn r" onclick="clearAll()">🗑 Clear All</button><button class="btn g" onclick="openRates()">💱 Rates</button><button class="btn" style="flex:1" onclick="openExpense()">＋ Add Expense</button></div>
+ <div class="card" id="list">${listHtml(list)}</div>`;
+ tr($('app'));
+ if(document.activeElement===document.body&&q){const s=$('srch');s.focus();s.setSelectionRange(q.length,q.length)}
+}
+function listHtml(list){
+ if(!list.length)return '<div class="sub" style="text-align:center;padding:20px">🦊 No expenses yet.<br>Tap “Add Expense” to start.</div>';
+ return list.map(e=>{const c=catOf(e);return `<div class="item"><div class="ic">${c.emoji}</div><div class="grow" onclick="openExpense('${e.id}')"><div class="nm">${esc(c.item)}${e.split?' 👥':''}</div><div class="sub">${esc(e.city?e.city+', ':'')}${esc(e.country)} · ${new Date(e.date).toLocaleDateString()}</div></div>
+ <div class="amt">${money(e.usd)}<div class="sub">${e.price} ${e.cur}${e.split?` · you ${money(e.usd/e.people)}`:''}</div></div><button class="chip" onclick="delExp('${e.id}')">🗑</button></div>`}).join('')}
+function render2(){const q=search.toLowerCase();const l=filtered().filter(e=>!q||(e.itemName+e.city+e.country+e.category).toLowerCase().includes(q)).sort((a,b)=>new Date(b.date)-new Date(a.date));$('list').innerHTML=listHtml(l);tr($('list'))}
+const setF=c=>{filter=c;hap();render()},setTab=t=>{tab=t;render()};
+// ================= Modal helpers =================
+function modal(html){$('sheet').innerHTML=html;tr($('sheet'));$('modal').classList.add('on')}
+function closeM(){$('modal').classList.remove('on')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+function ask(msg,fn){msg=t(msg);if(TG&&TG.showConfirm&&TG.initData){TG.showConfirm(msg,ok=>ok&&fn())}else if(confirm(msg))fn()}
+function commit(){save();render()}
+// ================= Expense =================
+function openExpense(id){
+ const e=id?S.expenses.find(x=>x.id===id):null;
+ const cc=e?catOf(e):null,cs=allCountries(),ctry=e?e.country:Object.keys(cs)[0];
+ const catOpts=CATS.map(c=>`${c[0]} ${c[1]}`).concat(S.customCats.map(c=>`${c.emoji} ${c.name}`));
+ const cur=e?(cc.emoji+' '+cc.name):catOpts[1];
+ modal(`<b>${e?'Edit':'Add'} Expense</b>
+ <label>Country</label><select id="x_ctry" onchange="syncCur()">${Object.keys(cs).map(c=>`<option ${c===ctry?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ Other country…</option></select>
+ <label>City</label><input id="x_city" value="${esc(e?e.city:'')}">
+ <label>Category</label><select id="x_cat">${catOpts.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category…</option></select>
+ <label>Item</label><input id="x_item" value="${esc(e?cc.item:'')}">
+ <label>Quantity / weight</label><input id="x_qty" value="${esc(e?e.qty:'')}">
+ <div class="grid"><div><label>Price</label><input id="x_price" type="number" inputmode="decimal" value="${e?e.price:''}" oninput="prev()"></div>
+ <div><label>Currency</label><select id="x_cur" onchange="if(this.value==='__new')newCur();prev()">${allCurs().map(c=>`<option ${c===(e?e.cur:cs[ctry])?'selected':''}>${c}</option>`).join('')}<option value="__new">➕ New currency…</option></select></div></div>
+ <div class="sub" id="x_prev"></div>
+ <label>Date</label><input id="x_date" type="date" value="${(e?new Date(e.date):new Date()).toISOString().slice(0,10)}">
+ <div class="row" style="margin:8px 0"><input type="checkbox" id="x_split" style="width:auto" ${e&&e.split?'checked':''} onchange="$('x_ppl').style.display=this.checked?'block':'none'"><label>👥 Split with a group</label></div>
+ <input id="x_ppl" type="number" min="2" value="${e&&e.people||2}" style="display:${e&&e.split?'block':'none'}" placeholder="People in group">
+ <div class="row"><button class="btn g" onclick="closeM()" style="flex:1">Cancel</button><button class="btn" style="flex:1" onclick="saveExp('${id||''}')">Save</button></div>`);
+ $('x_cat').onchange=function(){if(this.value==='__new')newCat()};
+ prev();
+}
+function syncCur(){const s=$('x_ctry');if(s.value==='__new'){return newCountry()}const c=allCountries()[s.value];if(c)$('x_cur').value=c;prev()}
+function prev(){const p=parseFloat($('x_price').value),c=$('x_cur').value;$('x_prev').textContent=p>0&&c!=='__new'?`≈ ${money(usd(p,c))} USD (1 ${c} = $${rate(c).toPrecision(4)})`:'';tr($('x_prev'))}
+function newCat(){const n=prompt(t('Category name (e.g. Gifts)'));if(!n)return openExpense();const em=prompt('Emoji','🎁')||'🎁';S.customCats.push({id:uid(),emoji:em,name:n});save();openExpense()}
+function newCur(){const c=(prompt(t('Currency code (e.g. EGP)'))||'').toUpperCase().trim();if(!c)return;const r=parseFloat(prompt('1 '+c+' = ? USD'));if(!(r>0))return;S.customCur[c]=r;save();openExpense()}
+function newCountry(){const n=prompt(t('Country name'));if(!n)return openExpense();const c=(prompt(t('Currency code'))||'USD').toUpperCase().trim();S.manualCountries[n]=c;if(!(c in DEF)&&!(c in live)&&!(c in S.customCur)){const r=parseFloat(prompt('1 '+c+' = ? USD'));if(r>0)S.customCur[c]=r}save();openExpense()}
+function saveExp(id){
+ const price=parseFloat($('x_price').value),item=$('x_item').value.trim();
+ if(!(price>0)||!item){TG&&TG.showAlert?TG.showAlert(t('Enter an item and a price')):alert(t('Enter an item and a price'));return}
+ const catv=$('x_cat').value,cur=$('x_cur').value,custom=S.customCats.find(c=>`${c.emoji} ${c.name}`===catv);
+ const base=CATS.find(c=>`${c[0]} ${c[1]}`===catv);
+ const split=$('x_split').checked,people=Math.max(2,parseInt($('x_ppl').value)||2);
+ const o={id:id||uid(),country:$('x_ctry').value,city:$('x_city').value.trim(),category:base?base[1]:'Others',
+  itemName:custom?`[${custom.emoji} ${custom.name}] ${item}`:item,qty:$('x_qty').value,price,cur,usd:usd(price,cur),
+  date:new Date($('x_date').value+'T12:00:00').toISOString(),split,people:split?people:1};
+ if(id){const i=S.expenses.findIndex(x=>x.id===id);S.expenses[i]=o}else S.expenses.push(o);
+ hap('medium');closeM();commit();
+}
+const delExp=id=>ask('Delete this expense?',()=>{S.expenses=S.expenses.filter(e=>e.id!==id);commit()});
+const clearAll=()=>ask('Delete ALL expenses? This cannot be undone.',()=>{S.expenses=[];commit()});
+// ================= Income =================
+function editBudget(){const v=prompt(t('Set total budget (USD). This replaces all income entries.'),totalIn().toFixed(2));if(v===null)return;const n=parseFloat(v);if(!(n>=0))return;
+ S.incomes=n>0?[{id:uid(),amount:n,cur:'USD',usd:n,note:t('Manual Budget Override'),date:new Date().toISOString()}]:[];commit()}
+function openIncomes(){
+ modal(`<b>💰 Income</b>
+ <div class="grid"><div><label>Amount</label><input id="i_amt" type="number" inputmode="decimal"></div><div><label>Currency</label><select id="i_cur">${allCurs().map(c=>`<option ${c==='USD'?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ <label>Note</label><input id="i_note" placeholder="Salary, savings…"><button class="btn" style="width:100%;margin:8px 0" onclick="addInc()">＋ Add income</button>
+ ${S.incomes.map(i=>`<div class="item"><div class="grow"><div class="nm">${esc(i.note||'Income')}</div><div class="sub">${new Date(i.date).toLocaleDateString()} · ${i.amount} ${i.cur}</div></div><b>${money(i.usd)}</b><button class="chip" onclick="delInc('${i.id}')">🗑</button></div>`).join('')||'<div class="sub">No income yet</div>'}
+ <button class="btn g" style="width:100%;margin-top:10px" onclick="closeM()">Close</button>`)}
+function addInc(){const a=parseFloat($('i_amt').value);if(!(a>0))return;const c=$('i_cur').value;S.incomes.push({id:uid(),amount:a,cur:c,usd:usd(a,c),note:$('i_note').value||'Income',date:new Date().toISOString()});save();render();openIncomes()}
+const delInc=id=>ask('Delete this income?',()=>{S.incomes=S.incomes.filter(i=>i.id!==id);save();render();openIncomes()});
+// ================= Budgets =================
+function openBudgets(){
+ const names=CATS.map(c=>c[0]+' '+c[1]).concat(S.customCats.map(c=>c.emoji+' '+c.name));
+ modal(`<b>🎯 Category Budgets (USD)</b><div class="sub">Leave empty for no limit</div>${names.map((n,i)=>`<label>${esc(n)}</label><input type="number" inputmode="decimal" id="b${i}" value="${S.budgets[n]||''}">`).join('')}
+ <div class="row" style="margin-top:10px"><button class="btn g" style="flex:1" onclick="closeM()">Cancel</button><button class="btn" style="flex:1" onclick='saveBud(${JSON.stringify(names)})'>Save</button></div>`)}
+function saveBud(names){names.forEach((n,i)=>{const v=parseFloat($('b'+i).value);if(v>0)S.budgets[n]=v;else delete S.budgets[n]});closeM();commit()}
+// ================= Rates =================
+function openRates(){
+ modal(`<b>💱 Exchange Rates</b><div class="sub">${liveOk?'🟢 LIVE':'⚪ Offline'} · 1 unit = ? USD. Edit to override.</div>
+ ${allCurs().filter(c=>c!=='USD').slice(0,60).map(c=>`<div class="row sp" style="margin:4px 0"><span style="width:60px">${c}</span><input type="number" step="any" id="r_${c}" value="${rate(c)}" style="margin:0"></div>`).join('')}
+ <div class="row" style="margin-top:10px"><button class="btn g" style="flex:1" onclick="resetRates()">Reset overrides</button><button class="btn" style="flex:1" onclick="saveRates()">Save</button></div>`)}
+function saveRates(){allCurs().filter(c=>c!=='USD').slice(0,60).forEach(c=>{const el=$('r_'+c);if(!el)return;const v=parseFloat(el.value);if(v>0&&Math.abs(v-rate(c))>1e-12)S.rates[c]=v});recalc();closeM()}
+function resetRates(){S.rates={};recalc();closeM()}
+function recalc(){S.expenses.forEach(e=>e.usd=usd(e.price,e.cur));S.incomes.forEach(i=>i.usd=usd(i.amount,i.cur));commit()}
+async function doRefresh(){const ok=await fetchRates();hap(ok?'medium':'light');render();if(ok&&TG&&TG.showAlert&&TG.initData)TG.showAlert(t('Live rates updated. Existing entries keep their saved USD values.'))}
+// ================= Report =================
+function openReport(){
+ const f=filtered(),by={};f.forEach(e=>{const c=catOf(e);by[c.emoji+' '+c.name]=(by[c.emoji+' '+c.name]||0)+e.usd});
+ const sp=f.filter(e=>e.split);
+ const txt=`VinFox Global 🦊 ${t('Report')} (${filter})\n${t('Budget')}: ${money(totalIn())}\n${t('Spent')}: ${money(sum(f))}\n${t('Remaining')}: ${money(totalIn()-sum(f))}\n\n`+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${money(v)}`).join('\n')+
+ (sp.length?`\n\n👥 ${t('Group split — your share')}: ${money(sp.reduce((s,e)=>s+e.usd/e.people,0))} ${t('of')} ${money(sum(sp))}`:'')+
+ '\n\n'+f.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).map(e=>`${new Date(e.date).toLocaleDateString()} | ${catOf(e).item} | ${e.price} ${e.cur} | ${money(e.usd)}`).join('\n');
+ window._rep=txt;
+ modal(`<b>📊 Report</b><pre style="white-space:pre-wrap;font-size:12px;color:var(--txt)">${esc(txt)}</pre>
+ <div class="row"><button class="btn g" style="flex:1" onclick="closeM()">Close</button><button class="btn" style="flex:1" onclick="copyRep()">Copy</button><button class="btn" style="flex:1" onclick="shareRep()">Share</button></div>`)}
+function copyRep(){try{navigator.clipboard.writeText(window._rep);hap()}catch(e){const t=document.createElement('textarea');t.value=window._rep;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}}
+function shareRep(){const u='https://t.me/share/url?url=%20&text='+encodeURIComponent(window._rep);TG&&TG.openTelegramLink?TG.openTelegramLink(u):window.open(u)}
+// ================= Boot =================
+(async()=>{S=await load();applyLang();render();await fetchRates();render()})();
+</script></body></html>
