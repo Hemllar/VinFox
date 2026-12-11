@@ -5,7 +5,7 @@
 <title>VinFox Global</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0f1115;--card:#1a1d24;--txt:#f2f4f8;--sub:#8b93a3;--acc:#2ec4b6;--red:#ff5d6c;--org:#ff9f43;--line:#262a33;--btn:#2ec4b6;--btntxt:#04201d}
+:root{--chart:#2ec4b6;--bg:#0f1115;--card:#1a1d24;--txt:#f2f4f8;--sub:#8b93a3;--acc:#2ec4b6;--red:#ff5d6c;--org:#ff9f43;--line:#262a33;--btn:#2ec4b6;--btntxt:#04201d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:12px 12px 90px}
 h2{font-size:16px;margin:18px 0 8px}
@@ -17,10 +17,10 @@ h2{font-size:16px;margin:18px 0 8px}
 .btn.g{background:var(--line);color:var(--txt)}.btn.r{background:var(--red);color:#fff}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .chip{flex:none;background:var(--line);border-radius:20px;padding:6px 12px;font-size:13px;border:0;color:var(--txt)}
-.chip.on{background:var(--acc);color:var(--btntxt)}
+.chip.on{background:var(--chart);color:var(--btntxt)}
 input,select{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;margin:4px 0}
 label{font-size:12px;color:var(--sub)}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--chart)}
 .item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border:0}.ic{font-size:24px;width:34px;text-align:center}.grow{flex:1;min-width:0}
 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -43,7 +43,7 @@ const hap=t=>{try{TG.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
 if(TG&&TG.themeParams&&TG.themeParams.bg_color){const t=TG.themeParams,s=document.documentElement.style;
  s.setProperty('--bg',t.bg_color);if(t.secondary_bg_color)s.setProperty('--card',t.secondary_bg_color);
  if(t.text_color)s.setProperty('--txt',t.text_color);if(t.hint_color)s.setProperty('--sub',t.hint_color);
- if(t.button_color)s.setProperty('--btn',t.button_color),s.setProperty('--acc',t.button_color);if(t.button_text_color)s.setProperty('--btntxt',t.button_text_color);}
+ if(t.button_color)s.setProperty('--btn',t.button_color);if(t.button_text_color)s.setProperty('--btntxt',t.button_text_color);}
 const CS=TG&&TG.CloudStorage&&TG.initData?TG.CloudStorage:null;
 const csGet=k=>new Promise(r=>CS.getItem(k,(e,v)=>r(e?null:v)));
 const csSet=(k,v)=>new Promise(r=>CS.setItem(k,v,()=>r()));
@@ -66,19 +66,29 @@ async function load(){
 }
 
 // ================= i18n =================
-const AR={"Total Budget In":"إجمالي الميزانية","Total Spent Out":"إجمالي المصروف","Remaining Wallet":"المتبقي في المحفظة","📈 Spending":"📈 الإنفاق","Today":"اليوم","This Week":"هذا الأسبوع","This Month":"هذا الشهر","This Year":"هذه السنة","Daily":"يومي","Weekly":"أسبوعي","Monthly":"شهري","Yearly":"سنوي","🍩 By Category":"🍩 حسب الفئة","🎯 Category Budgets":"🎯 ميزانيات الفئات","🎯 Budgets":"🎯 الميزانيات","💰 Income":"💰 الدخل","📊 Report":"📊 التقرير","🧾 Expenses":"🧾 المصاريف","🗑 Clear All":"🗑 مسح الكل","💱 Rates":"💱 الأسعار","＋ Add Expense":"＋ إضافة مصروف","↻ Rates":"↻ الأسعار","🌍 All":"🌍 الكل","🟢 LIVE rates":"🟢 أسعار مباشرة","⚪ Offline rates":"⚪ أسعار غير متصلة","No expenses yet":"لا توجد مصاريف بعد","🦊 No expenses yet.":"🦊 لا توجد مصاريف بعد.","Tap “Add Expense” to start.":"اضغط «إضافة مصروف» للبدء.","Edit Expense":"تعديل مصروف","Add Expense":"إضافة مصروف","Country":"الدولة","City":"المدينة","Category":"الفئة","Item":"البند","Quantity / weight":"الكمية / الوزن","Price":"السعر","Currency":"العملة","Date":"التاريخ","👥 Split with a group":"👥 تقسيم مع مجموعة","Cancel":"إلغاء","Save":"حفظ","Close":"إغلاق","Copy":"نسخ","Share":"مشاركة","Amount":"المبلغ","Note":"ملاحظة","＋ Add income":"＋ إضافة دخل","No income yet":"لا يوجد دخل بعد","Income":"دخل","🎯 Category Budgets (USD)":"🎯 ميزانيات الفئات (دولار)","Leave empty for no limit":"اتركه فارغاً لعدم وجود حد","💱 Exchange Rates":"💱 أسعار الصرف","Reset overrides":"إعادة الضبط","➕ Other country…":"➕ دولة أخرى…","➕ New category…":"➕ فئة جديدة…","➕ New currency…":"➕ عملة جديدة…","🏨 Hotel is over 60% of your budget":"🏨 الفندق تجاوز 60% من ميزانيتك","⚠️ You've spent over 80% of your budget":"⚠️ صرفت أكثر من 80% من ميزانيتك","Manual Budget Override":"ميزانية يدوية",
-"Enter an item and a price":"أدخل البند والسعر","Live rates updated. Existing entries keep their saved USD values.":"تم تحديث الأسعار. المدخلات القديمة تحتفظ بقيمتها المحفوظة.","Delete this expense?":"حذف هذا المصروف؟","Delete ALL expenses? This cannot be undone.":"حذف كل المصاريف؟ لا يمكن التراجع.","Delete this income?":"حذف هذا الدخل؟","Category name (e.g. Gifts)":"اسم الفئة (مثلاً هدايا)","Currency code (e.g. EGP)":"رمز العملة (مثلاً EGP)","Country name":"اسم الدولة","Currency code":"رمز العملة","Set total budget (USD). This replaces all income entries.":"حدد الميزانية الكلية (دولار). ستستبدل كل بنود الدخل.",
-"Budget":"الميزانية","Spent":"المصروف","Remaining":"المتبقي","Report":"تقرير","Group split — your share":"تقسيم المجموعة — حصتك","of":"من"};
-const AP={"🔍 Search expense":"🔍 ابحث في المصاريف","Salary, savings…":"راتب، مدخرات…","People in group":"عدد الأشخاص"};
-const RX=[[/^🚨 Over budget by (.+)$/,'🚨 تجاوزت الميزانية بمقدار $1'],[/^(🟢 LIVE|⚪ Offline) · 1 unit = \? USD\. Edit to override\.$/,'$1 · 1 وحدة = ؟ دولار. عدّل للتجاوز.'],[/^≈ (.+) USD \(1 (\w+) = (.+)\)$/,'≈ $1 دولار (1 $2 = $3)']];
-const t=k=>S&&S.lang==='ar'&&AR[k]||k;
-function tr(root){if(!S||S.lang!=='ar')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);
- a.forEach(n=>{const p=n.parentNode;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))return;if(p.tagName==='PRE')return;const k=n.nodeValue.trim();let r=AR[k];if(r===undefined)for(const[x,y]of RX)if(x.test(k)){r=k.replace(x,y);break}
-  if(r===undefined&&/ · you /.test(k))r=k.replace(' · you ',' · حصتك ');if(r!==undefined)n.nodeValue=n.nodeValue.replace(k,r)});
- root.querySelectorAll('[placeholder]').forEach(e=>{const v=AP[e.getAttribute('placeholder')];if(v)e.setAttribute('placeholder',v)});
- root.querySelectorAll('option[value]').forEach(o=>{if(AR[o.textContent])o.textContent=AR[o.textContent]})}
+const L={ar:{"Total Budget In": "إجمالي الميزانية", "Total Spent Out": "إجمالي المصروف", "Remaining Wallet": "المتبقي في المحفظة", "📈 Spending": "📈 الإنفاق", "Today": "اليوم", "This Week": "هذا الأسبوع", "This Month": "هذا الشهر", "This Year": "هذه السنة", "Daily": "يومي", "Weekly": "أسبوعي", "Monthly": "شهري", "Yearly": "سنوي", "🍩 By Category": "🍩 حسب الفئة", "🎯 Category Budgets": "🎯 ميزانيات الفئات", "🎯 Budgets": "🎯 الميزانيات", "💰 Income": "💰 الدخل", "📊 Report": "📊 التقرير", "🧾 Expenses": "🧾 المصاريف", "🗑 Clear All": "🗑 مسح الكل", "💱 Rates": "💱 الأسعار", "＋ Add Expense": "＋ إضافة مصروف", "↻ Rates": "↻ الأسعار", "🌍 All": "🌍 الكل", "🟢 LIVE rates": "🟢 أسعار مباشرة", "⚪ Offline rates": "⚪ أسعار غير متصلة", "No expenses yet": "لا توجد مصاريف بعد", "🦊 No expenses yet.": "🦊 لا توجد مصاريف بعد.", "Tap “Add Expense” to start.": "اضغط «إضافة مصروف» للبدء.", "Edit Expense": "تعديل مصروف", "Add Expense": "إضافة مصروف", "Country": "الدولة", "City": "المدينة", "Category": "الفئة", "Item": "البند", "Quantity / weight": "الكمية / الوزن", "Price": "السعر", "Currency": "العملة", "Date": "التاريخ", "👥 Split with a group": "👥 تقسيم مع مجموعة", "Cancel": "إلغاء", "Save": "حفظ", "Close": "إغلاق", "Copy": "نسخ", "Share": "مشاركة", "Amount": "المبلغ", "Note": "ملاحظة", "＋ Add income": "＋ إضافة دخل", "No income yet": "لا يوجد دخل بعد", "Income": "دخل", "🎯 Category Budgets (USD)": "🎯 ميزانيات الفئات (دولار)", "Leave empty for no limit": "اتركه فارغاً لعدم وجود حد", "💱 Exchange Rates": "💱 أسعار الصرف", "Reset overrides": "إعادة الضبط", "➕ Other country…": "➕ دولة أخرى…", "➕ New category…": "➕ فئة جديدة…", "➕ New currency…": "➕ عملة جديدة…", "🏨 Hotel is over 60% of your budget": "🏨 الفندق تجاوز 60% من ميزانيتك", "⚠️ You've spent over 80% of your budget": "⚠️ صرفت أكثر من 80% من ميزانيتك", "Manual Budget Override": "ميزانية يدوية", "Enter an item and a price": "أدخل البند والسعر", "Live rates updated. Existing entries keep their saved USD values.": "تم تحديث الأسعار. المدخلات القديمة تحتفظ بقيمتها المحفوظة.", "Delete this expense?": "حذف هذا المصروف؟", "Delete ALL expenses? This cannot be undone.": "حذف كل المصاريف؟ لا يمكن التراجع.", "Delete this income?": "حذف هذا الدخل؟", "Category name (e.g. Gifts)": "اسم الفئة (مثلاً هدايا)", "Currency code (e.g. EGP)": "رمز العملة (مثلاً EGP)", "Country name": "اسم الدولة", "Currency code": "رمز العملة", "Set total budget (USD). This replaces all income entries.": "حدد الميزانية الكلية (دولار). ستستبدل كل بنود الدخل.", "Budget": "الميزانية", "Spent": "المصروف", "Remaining": "المتبقي", "Report": "تقرير", "Group split — your share": "تقسيم المجموعة — حصتك", "of": "من", "Hotel": "فندق", "Food": "طعام", "ATM": "صراف آلي", "Phone": "هاتف", "Documents": "وثائق", "Cleaning": "تنظيف", "Transportation": "مواصلات", "Flights": "طيران", "Others": "أخرى"},ru:{"Total Budget In": "Общий бюджет", "Total Spent Out": "Всего потрачено", "Remaining Wallet": "Остаток в кошельке", "📈 Spending": "📈 Расходы", "Today": "Сегодня", "This Week": "На этой неделе", "This Month": "В этом месяце", "This Year": "В этом году", "Daily": "По дням", "Weekly": "По неделям", "Monthly": "По месяцам", "Yearly": "По годам", "🍩 By Category": "🍩 По категориям", "🎯 Category Budgets": "🎯 Бюджеты категорий", "🎯 Budgets": "🎯 Бюджеты", "💰 Income": "💰 Доход", "📊 Report": "📊 Отчёт", "🧾 Expenses": "🧾 Расходы", "🗑 Clear All": "🗑 Очистить всё", "💱 Rates": "💱 Курсы", "＋ Add Expense": "＋ Добавить расход", "↻ Rates": "↻ Курсы", "🌍 All": "🌍 Все", "🟢 LIVE rates": "🟢 Курсы онлайн", "⚪ Offline rates": "⚪ Курсы офлайн", "No expenses yet": "Расходов пока нет", "🦊 No expenses yet.": "🦊 Расходов пока нет.", "Tap “Add Expense” to start.": "Нажмите «Добавить расход».", "Edit Expense": "Изменить расход", "Add Expense": "Добавить расход", "Country": "Страна", "City": "Город", "Category": "Категория", "Item": "Позиция", "Quantity / weight": "Количество / вес", "Price": "Цена", "Currency": "Валюта", "Date": "Дата", "👥 Split with a group": "👥 Разделить с группой", "Cancel": "Отмена", "Save": "Сохранить", "Close": "Закрыть", "Copy": "Копировать", "Share": "Поделиться", "Amount": "Сумма", "Note": "Заметка", "＋ Add income": "＋ Добавить доход", "No income yet": "Доходов пока нет", "Income": "Доход", "🎯 Category Budgets (USD)": "🎯 Бюджеты категорий (USD)", "Leave empty for no limit": "Оставьте пустым — без лимита", "💱 Exchange Rates": "💱 Курсы валют", "Reset overrides": "Сбросить", "➕ Other country…": "➕ Другая страна…", "➕ New category…": "➕ Новая категория…", "➕ New currency…": "➕ Новая валюта…", "🏨 Hotel is over 60% of your budget": "🏨 Отель — более 60% бюджета", "⚠️ You've spent over 80% of your budget": "⚠️ Потрачено более 80% бюджета", "Manual Budget Override": "Ручной бюджет", "Enter an item and a price": "Введите позицию и цену", "Live rates updated. Existing entries keep their saved USD values.": "Курсы обновлены. Старые записи сохраняют свои значения.", "Delete this expense?": "Удалить этот расход?", "Delete ALL expenses? This cannot be undone.": "Удалить ВСЕ расходы? Это нельзя отменить.", "Delete this income?": "Удалить этот доход?", "Category name (e.g. Gifts)": "Название категории (напр. Подарки)", "Currency code (e.g. EGP)": "Код валюты (напр. EGP)", "Country name": "Название страны", "Currency code": "Код валюты", "Set total budget (USD). This replaces all income entries.": "Общий бюджет (USD). Заменит все записи дохода.", "Budget": "Бюджет", "Spent": "Потрачено", "Remaining": "Остаток", "Report": "Отчёт", "Group split — your share": "Групповой расход — ваша доля", "of": "из", "Hotel": "Отель", "Food": "Еда", "ATM": "Банкомат", "Phone": "Телефон", "Documents": "Документы", "Cleaning": "Уборка", "Transportation": "Транспорт", "Flights": "Авиабилеты", "Others": "Другое"},tr:{"Total Budget In": "Toplam Bütçe", "Total Spent Out": "Toplam Harcama", "Remaining Wallet": "Kalan Bakiye", "📈 Spending": "📈 Harcamalar", "Today": "Bugün", "This Week": "Bu Hafta", "This Month": "Bu Ay", "This Year": "Bu Yıl", "Daily": "Günlük", "Weekly": "Haftalık", "Monthly": "Aylık", "Yearly": "Yıllık", "🍩 By Category": "🍩 Kategoriye Göre", "🎯 Category Budgets": "🎯 Kategori Bütçeleri", "🎯 Budgets": "🎯 Bütçeler", "💰 Income": "💰 Gelir", "📊 Report": "📊 Rapor", "🧾 Expenses": "🧾 Harcamalar", "🗑 Clear All": "🗑 Hepsini Sil", "💱 Rates": "💱 Kurlar", "＋ Add Expense": "＋ Harcama Ekle", "↻ Rates": "↻ Kurlar", "🌍 All": "🌍 Tümü", "🟢 LIVE rates": "🟢 Canlı kurlar", "⚪ Offline rates": "⚪ Çevrimdışı kurlar", "No expenses yet": "Henüz harcama yok", "🦊 No expenses yet.": "🦊 Henüz harcama yok.", "Tap “Add Expense” to start.": "Başlamak için «Harcama Ekle»'ye dokunun.", "Edit Expense": "Harcamayı Düzenle", "Add Expense": "Harcama Ekle", "Country": "Ülke", "City": "Şehir", "Category": "Kategori", "Item": "Ürün", "Quantity / weight": "Miktar / ağırlık", "Price": "Fiyat", "Currency": "Para birimi", "Date": "Tarih", "👥 Split with a group": "👥 Grupla paylaş", "Cancel": "İptal", "Save": "Kaydet", "Close": "Kapat", "Copy": "Kopyala", "Share": "Paylaş", "Amount": "Tutar", "Note": "Not", "＋ Add income": "＋ Gelir ekle", "No income yet": "Henüz gelir yok", "Income": "Gelir", "🎯 Category Budgets (USD)": "🎯 Kategori Bütçeleri (USD)", "Leave empty for no limit": "Limit istemiyorsanız boş bırakın", "💱 Exchange Rates": "💱 Döviz Kurları", "Reset overrides": "Sıfırla", "➕ Other country…": "➕ Başka ülke…", "➕ New category…": "➕ Yeni kategori…", "➕ New currency…": "➕ Yeni para birimi…", "🏨 Hotel is over 60% of your budget": "🏨 Otel bütçenizin %60'ından fazla", "⚠️ You've spent over 80% of your budget": "⚠️ Bütçenizin %80'inden fazlasını harcadınız", "Manual Budget Override": "Manuel bütçe", "Enter an item and a price": "Ürün ve fiyat girin", "Live rates updated. Existing entries keep their saved USD values.": "Kurlar güncellendi. Eski kayıtlar kayıtlı değerini korur.", "Delete this expense?": "Bu harcama silinsin mi?", "Delete ALL expenses? This cannot be undone.": "TÜM harcamalar silinsin mi? Geri alınamaz.", "Delete this income?": "Bu gelir silinsin mi?", "Category name (e.g. Gifts)": "Kategori adı (örn. Hediyeler)", "Currency code (e.g. EGP)": "Para birimi kodu (örn. EGP)", "Country name": "Ülke adı", "Currency code": "Para birimi kodu", "Set total budget (USD). This replaces all income entries.": "Toplam bütçe (USD). Tüm gelir kayıtlarının yerini alır.", "Budget": "Bütçe", "Spent": "Harcanan", "Remaining": "Kalan", "Report": "Rapor", "Group split — your share": "Grup harcaması — payınız", "of": "/", "Hotel": "Otel", "Food": "Yemek", "ATM": "ATM", "Phone": "Telefon", "Documents": "Belgeler", "Cleaning": "Temizlik", "Transportation": "Ulaşım", "Flights": "Uçuşlar", "Others": "Diğer"}};
+const AP={ar:{"🔍 Search expense":"🔍 ابحث في المصاريف","Salary, savings…":"راتب، مدخرات…","People in group":"عدد الأشخاص"},ru:{"🔍 Search expense":"🔍 Поиск расходов","Salary, savings…":"Зарплата, сбережения…","People in group":"Человек в группе"},tr:{"🔍 Search expense":"🔍 Harcama ara","Salary, savings…":"Maaş, birikim…","People in group":"Gruptaki kişi sayısı"}};
+const LX={
+ar:{over:'🚨 تجاوزت الميزانية بمقدار $1',live:'$1 · 1 وحدة = ؟ دولار. عدّل للتجاوز.',prev:'≈ $1 دولار (1 $2 = $3)',you:'· حصتك ',n:'العربية'},
+ru:{over:'🚨 Превышение бюджета на $1',live:'$1 · 1 единица = ? USD. Измените для ручного курса.',prev:'≈ $1 USD (1 $2 = $3)',you:'· ваша доля ',n:'Русский'},
+tr:{over:'🚨 Bütçe $1 aşıldı',live:'$1 · 1 birim = ? USD. Değiştirmek için düzenleyin.',prev:'≈ $1 USD (1 $2 = $3)',you:'· payınız ',n:'Türkçe'},
+en:{n:'English'}};
+const LANGS=['en','ar','ru','tr'];
+const CATRX=/^(\S+) (Hotel|Food|ATM|Phone|Documents|Cleaning|Transportation|Flights|Others)$/;
+function trs(k){const d=L[S&&S.lang];if(!d)return;if(d[k]!==undefined)return d[k];const m=CATRX.exec(k);if(m)return m[1]+' '+d[m[2]]}
+const t=k=>{const r=trs(k);return r===undefined?k:r};
+const catTr=k=>t(k);
+function tr(root){const lg=S&&S.lang;if(!L[lg])return;const x=LX[lg];const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);
+ a.forEach(n=>{const p=n.parentNode;if(p.tagName==='OPTION'&&!p.hasAttribute('value'))return;if(p.tagName==='PRE')return;const k=n.nodeValue.trim();let r=trs(k);
+  if(r===undefined){let m;if(m=/^🚨 Over budget by (.+)$/.exec(k))r=x.over.replace('$1',m[1]);
+   else if(m=/^(🟢 LIVE|⚪ Offline) · 1 unit = \? USD\. Edit to override\.$/.exec(k))r=x.live.replace('$1',m[1]);
+   else if(m=/^≈ (.+) USD \(1 (\w+) = (.+)\)$/.exec(k))r=x.prev.replace('$1',m[1]).replace('$2',m[2]).replace('$3',m[3]);
+   else if(k.startsWith('· you '))r=k.replace('· you ',x.you)}
+  if(r!==undefined)n.nodeValue=n.nodeValue.replace(k,r)});
+ root.querySelectorAll('[placeholder]').forEach(e=>{const v=AP[lg][e.getAttribute('placeholder')];if(v)e.setAttribute('placeholder',v)});
+ root.querySelectorAll('option[value]').forEach(o=>{const r=trs(o.textContent);if(r!==undefined)o.textContent=r})}
 function applyLang(){document.body.dir=S.lang==='ar'?'rtl':'ltr';document.documentElement.lang=S.lang}
-function toggleLang(){S.lang=S.lang==='ar'?'en':'ar';applyLang();save();render()}
+function toggleLang(){S.lang=LANGS[(LANGS.indexOf(S.lang)+1)%4];applyLang();save();render()}
 // ================= Constants =================
 const CATS=[['🏨','Hotel'],['🍔','Food'],['🏪','ATM'],['📱','Phone'],['📄','Documents'],['🧼','Cleaning'],['🚗','Transportation'],['✈️','Flights'],['🛍️','Others']];
 const COUNTRIES={Thailand:'THB',Vietnam:'VND',Indonesia:'IDR',Malaysia:'MYR',Cambodia:'USD',Turkey:'TRY',Ukraine:'UAH'};
@@ -120,7 +130,7 @@ function series(kind){
  if(kind==='year')for(let i=4;i>=0;i--){const y=n.getFullYear()-i;add(y+'',new Date(y,0,1),new Date(y+1,0,1))}
  return out}
 function barChart(d){const m=Math.max(1,...d.map(x=>x.v)),w=300/d.length;
- return `<svg viewBox="0 0 300 110" width="100%">${d.map((x,i)=>{const h=x.v/m*80;return `<rect x="${i*w+2}" y="${90-h}" width="${w-4}" height="${h}" rx="3" fill="var(--acc)"/><text x="${i*w+w/2}" y="104" text-anchor="middle">${esc(x.label)}</text>${x.v>0?`<text x="${i*w+w/2}" y="${86-h}" text-anchor="middle">${Math.round(x.v)}</text>`:''}`}).join('')}</svg>`}
+ return `<svg viewBox="0 0 300 110" width="100%">${d.map((x,i)=>{const h=x.v/m*80;return `<rect x="${i*w+2}" y="${90-h}" width="${w-4}" height="${h}" rx="3" fill="var(--chart)"/><text x="${i*w+w/2}" y="104" text-anchor="middle">${esc(x.label)}</text>${x.v>0?`<text x="${i*w+w/2}" y="${86-h}" text-anchor="middle">${Math.round(x.v)}</text>`:''}`}).join('')}</svg>`}
 const PAL=['#2ec4b6','#ff9f43','#6c8cff','#ff5d6c','#b36cff','#ffd166','#4cd964','#5ac8fa','#ff7ab6','#a0a8b8'];
 function donut(by){const t=by.reduce((s,x)=>s+x[1],0);if(!t)return '<div class="sub">No expenses yet</div>';
  let a=0;const R=50,C=2*Math.PI*R;
@@ -129,7 +139,7 @@ function donut(by){const t=by.reduce((s,x)=>s+x[1],0);if(!t)return '<div class="
 // ================= Render =================
 function render(){
  const f=filtered(),spent=sum(f),inc=totalIn(),rem=inc-spent,ratio=inc>0?rem/inc:1;
- const rc=rem<0?'var(--red)':(inc>0&&ratio<=.2)?'var(--org)':'var(--acc)';
+ const rc=rem<0?'var(--red)':(inc>0&&ratio<=.2)?'var(--org)':'var(--chart)';
  const byCat={};f.forEach(e=>{const c=catOf(e),k=c.emoji+' '+c.name;byCat[k]=(byCat[k]||0)+e.usd});
  const by=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
  // alerts
@@ -144,13 +154,13 @@ function render(){
  const list=f.filter(e=>!q||(e.itemName+e.city+e.country+e.category).toLowerCase().includes(q)).sort((a,b)=>new Date(b.date)-new Date(a.date));
  // budgets
  const budRows=Object.entries(S.budgets).filter(([k,v])=>v>0).map(([k,v])=>{const s=byCat[k]||0,p=Math.min(100,s/v*100);
-  return `<div style="margin:8px 0"><div class="row sp" style="font-size:13px"><span>${esc(k)}</span><span class="sub">${money(s)} / ${money(v)}</span></div><div class="bar"><i style="width:${p}%;background:${s>v?'var(--red)':p>80?'var(--org)':'var(--acc)'}"></i></div></div>`}).join('');
+  return `<div style="margin:8px 0"><div class="row sp" style="font-size:13px"><span>${esc(k)}</span><span class="sub">${money(s)} / ${money(v)}</span></div><div class="bar"><i style="width:${p}%;background:${s>v?'var(--red)':p>80?'var(--org)':'var(--chart)'}"></i></div></div>`}).join('');
  $('app').innerHTML=`
  <div class="row sp"><div><b style="font-size:19px">VinFox Global 🦊</b><div class="sub">${liveOk?'🟢 LIVE rates':'⚪ Offline rates'}</div></div>
-  <div class="row"><button class="btn g" onclick="toggleLang()">🌐 ${S.lang==='ar'?'EN':'عربي'}</button><button class="btn g" onclick="doRefresh()">↻ Rates</button></div></div>
+  <div class="row"><button class="btn g" onclick="toggleLang()">🌐 ${LX[S.lang].n}</button><button class="btn g" onclick="doRefresh()">↻ Rates</button></div></div>
  <div class="chips" style="margin:10px 0"><button class="chip ${filter==='All'?'on':''}" onclick="setF('All')">🌍 All</button>${countries.map(c=>`<button class="chip ${filter===c?'on':''}" onclick='setF(${JSON.stringify(c)})'>${esc(c)}</button>`).join('')}</div>
  ${al}
- <div class="card"><div class="row sp"><span class="sub">Total Budget In</span><button class="chip" onclick="editBudget()">✏️</button></div><div class="big" style="color:var(--acc)">${money(inc)}</div></div>
+ <div class="card"><div class="row sp"><span class="sub">Total Budget In</span><button class="chip" onclick="editBudget()">✏️</button></div><div class="big" style="color:var(--chart)">${money(inc)}</div></div>
  <div class="grid"><div class="card"><div class="sub">Total Spent Out</div><div class="big" style="font-size:20px;color:var(--red)">${money(spent)}</div></div>
  <div class="card"><div class="sub">Remaining Wallet</div><div class="big" style="font-size:20px;color:${rc}">${money(rem)}</div></div></div>
  <h2>📈 Spending</h2><div class="grid">${Object.entries(ps).map(([k,v])=>`<div class="card" style="margin:0"><div class="sub">${k}</div><b>${money(v)}</b></div>`).join('')}</div>
@@ -168,7 +178,7 @@ function render(){
 function listHtml(list){
  if(!list.length)return '<div class="sub" style="text-align:center;padding:20px">🦊 No expenses yet.<br>Tap “Add Expense” to start.</div>';
  return list.map(e=>{const c=catOf(e);return `<div class="item"><div class="ic">${c.emoji}</div><div class="grow" onclick="openExpense('${e.id}')"><div class="nm">${esc(c.item)}${e.split?' 👥':''}</div><div class="sub">${esc(e.city?e.city+', ':'')}${esc(e.country)} · ${new Date(e.date).toLocaleDateString()}</div></div>
- <div class="amt">${money(e.usd)}<div class="sub">${e.price} ${e.cur}${e.split?` · you ${money(e.usd/e.people)}`:''}</div></div><button class="chip" onclick="delExp('${e.id}')">🗑</button></div>`}).join('')}
+ <div class="amt">${money(e.usd)}<div class="sub"><span dir="ltr">${e.price} ${e.cur}</span>${e.split?` · you ${money(e.usd/e.people)}`:''}</div></div><button class="chip" onclick="delExp('${e.id}')">🗑</button></div>`}).join('')}
 function render2(){const q=search.toLowerCase();const l=filtered().filter(e=>!q||(e.itemName+e.city+e.country+e.category).toLowerCase().includes(q)).sort((a,b)=>new Date(b.date)-new Date(a.date));$('list').innerHTML=listHtml(l);tr($('list'))}
 const setF=c=>{filter=c;hap();render()},setTab=t=>{tab=t;render()};
 // ================= Modal helpers =================
@@ -186,7 +196,7 @@ function openExpense(id){
  modal(`<b>${e?'Edit':'Add'} Expense</b>
  <label>Country</label><select id="x_ctry" onchange="syncCur()">${Object.keys(cs).map(c=>`<option ${c===ctry?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ Other country…</option></select>
  <label>City</label><input id="x_city" value="${esc(e?e.city:'')}">
- <label>Category</label><select id="x_cat">${catOpts.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category…</option></select>
+ <label>Category</label><select id="x_cat">${catOpts.map(c=>`<option value="${esc(c)}" ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category…</option></select>
  <label>Item</label><input id="x_item" value="${esc(e?cc.item:'')}">
  <label>Quantity / weight</label><input id="x_qty" value="${esc(e?e.qty:'')}">
  <div class="grid"><div><label>Price</label><input id="x_price" type="number" inputmode="decimal" value="${e?e.price:''}" oninput="prev()"></div>
@@ -248,7 +258,7 @@ async function doRefresh(){const ok=await fetchRates();hap(ok?'medium':'light');
 function openReport(){
  const f=filtered(),by={};f.forEach(e=>{const c=catOf(e);by[c.emoji+' '+c.name]=(by[c.emoji+' '+c.name]||0)+e.usd});
  const sp=f.filter(e=>e.split);
- const txt=`VinFox Global 🦊 ${t('Report')} (${filter})\n${t('Budget')}: ${money(totalIn())}\n${t('Spent')}: ${money(sum(f))}\n${t('Remaining')}: ${money(totalIn()-sum(f))}\n\n`+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${money(v)}`).join('\n')+
+ const txt=`VinFox Global 🦊 ${t('Report')} (${filter})\n${t('Budget')}: ${money(totalIn())}\n${t('Spent')}: ${money(sum(f))}\n${t('Remaining')}: ${money(totalIn()-sum(f))}\n\n`+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${catTr(k)}: ${money(v)}`).join('\n')+
  (sp.length?`\n\n👥 ${t('Group split — your share')}: ${money(sp.reduce((s,e)=>s+e.usd/e.people,0))} ${t('of')} ${money(sum(sp))}`:'')+
  '\n\n'+f.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).map(e=>`${new Date(e.date).toLocaleDateString()} | ${catOf(e).item} | ${e.price} ${e.cur} | ${money(e.usd)}`).join('\n');
  window._rep=txt;
