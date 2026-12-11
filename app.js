@@ -290,4 +290,12 @@ function drawCat() {
 
 load();
 syncRates();
+(function fixIcons() {
+    const topBtns = document.querySelectorAll(".hdr .btn-ic");
+    if (topBtns[0]) topBtns[0].textContent = "💱";
+    if (topBtns[1]) topBtns[1].textContent = "📄";
+    if (topBtns[2]) topBtns[2].textContent = "🔄";
+    const walletBtn = document.querySelector(".card .btn-ic");
+    if (walletBtn) walletBtn.textContent = "💰";
+})();
 
