@@ -260,7 +260,7 @@ function openReport(){
  const sp=f.filter(e=>e.split);
  const txt=`VinFox Global 🦊 ${t('Report')} (${filter})\n${t('Budget')}: ${money(totalIn())}\n${t('Spent')}: ${money(sum(f))}\n${t('Remaining')}: ${money(totalIn()-sum(f))}\n\n`+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${catTr(k)}: ${money(v)}`).join('\n')+
  (sp.length?`\n\n👥 ${t('Group split — your share')}: ${money(sp.reduce((s,e)=>s+e.usd/e.people,0))} ${t('of')} ${money(sum(sp))}`:'')+
- '\n\n'+f.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).map(e=>`${new Date(e.date).toLocaleDateString()} | ${catOf(e).item} | ${e.price} ${e.cur} | ${money(e.usd)}`).join('\n');
+ '\n\n'+f.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).map(e=>`${new Date(e.date).toLocaleDateString()} | \u2068${catOf(e).item}\u2069 | ${e.price} ${e.cur} | ${money(e.usd)}`).join('\n');
  window._rep=txt;
  modal(`<b>📊 Report</b><pre style="white-space:pre-wrap;font-size:12px;color:var(--txt)">${esc(txt)}</pre>
  <div class="row" style="flex-wrap:wrap"><button class="btn" style="flex:1 1 100%" onclick="dlCSV()">📥 Excel file (CSV)</button><button class="btn g" style="flex:1 1 100%" onclick="copyCSV()">📋 Copy for Excel/Sheets</button><button class="btn g" style="flex:1" onclick="closeM()">Close</button><button class="btn g" style="flex:1" onclick="copyRep()">Copy</button><button class="btn g" style="flex:1" onclick="shareRep()">Share</button></div>`)}
